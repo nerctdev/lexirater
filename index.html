@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LexiRater — readability intelligence</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600&display=swap');
+
+/* ── Reset ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ── Theme ── */
+:root{
+  --bg:#1a1a2e;
+  --bg-card:#16213e;
+  --bg-textarea:#2a2a3e;
+  --text:#f5f0e8;
+  --text-muted:#a09888;
+  --accent:#c0392b;
+  --accent-dim:#8a2a1e;
+  --green:#27ae60;
+  --blue:#3498db;
+  --border:rgba(245,240,232,0.08);
+  --radius:8px;
+  --font-display:'Playfair Display',Georgia,serif;
+  --font-body:'Inter',-apple-system,sans-serif;
+  --space-xs:clamp(0.25rem,0.5vw,0.5rem);
+  --space-sm:clamp(0.5rem,1vw,1rem);
+  --space-md:clamp(1rem,2vw,1.5rem);
+  --space-lg:clamp(1.5rem,3vw,2.5rem);
+  --space-xl:clamp(2rem,4vw,4rem);
+}
+html{font-size:16px}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── Layout ── */
+.container{
+  width:100%;
+  max-width:900px;
+  margin:0 auto;
+  padding:var(--space-lg) var(--space-md);
+}
+
+/* ── Header ── */
+header{text-align:center;margin-bottom:var(--space-xl)}
+header h1{
+  font-family:var(--font-display);
+  font-weight:900;
+  font-size:clamp(2.5rem,6vw,4.5rem);
+  line-height:1.05;
+  letter-spacing:-0.02em;
+  color:var(--text);
+  margin-bottom:var(--space-xs);
+}
+header h1 span{color:var(--accent)}
+header p{
+  font-family:var(--font-display);
+  font-style:italic;
+  font-size:clamp(0.9rem,2vw,1.15rem);
+  color:var(--text-muted);
+  letter-spacing:0.08em;
+}
+
+/* ── Textarea ── */
+.textarea-wrap{
+  position:relative;
+  margin-bottom:var(--space-lg);
+}
+.textarea-wrap textarea{
+  width:100%;
+  min-height:200px;
+  padding:var(--space-md);
+  font-family:var(--font-body);
+  font-size:clamp(0.95rem,1.5vw,1.05rem);
+  line-height:1.7;
+  color:var(--text);
+  background:var(--bg-textarea);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  resize:none;
+  outline:none;
+  transition:border-color 0.3s,box-shadow 0.3s;
+}
+.textarea-wrap textarea::placeholder{color:var(--text-muted);opacity:0.6}
+.textarea-wrap textarea:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(192,57,43,0.15);
+}
+
+/* ── Stats Grid ── */
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:var(--space-sm);
+  margin-bottom:var(--space-lg);
+}
+.stat-card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:var(--space-md);
+  text-align:center;
+  opacity:0;
+  animation:fadeIn 0.4s ease forwards;
+}
+.stat-card:nth-child(1){animation-delay:0.05s}
+.stat-card:nth-child(2){animation-delay:0.10s}
+.stat-card:nth-child(3){animation-delay:0.15s}
+.stat-card:nth-child(4){animation-delay:0.20s}
+.stat-card:nth-child(5){animation-delay:0.25s}
+.stat-card:nth-child(6){animation-delay:0.30s}
+.stat-card:nth-child(7){animation-delay:0.35s}
+.stat-card:nth-child(8){animation-delay:0.40s}
+.stat-card .label{
+  font-size:clamp(0.65rem,1.2vw,0.75rem);
+  font-weight:500;
+  text-transform:uppercase;
+  letter-spacing:0.08em;
+  color:var(--text-muted);
+  margin-bottom:var(--space-xs);
+}
+.stat-card .value{
+  font-family:var(--font-display);
+  font-size:clamp(1.6rem,3vw,2.2rem);
+  font-weight:700;
+  line-height:1.1;
+  color:var(--text);
+  transition:opacity 0.2s;
+}
+.stat-card .value.highlight-simple{color:var(--blue)}
+.stat-card .value.highlight-average{color:var(--green)}
+.stat-card .value.highlight-complex{color:var(--accent)}
+.stat-card .suffix{
+  display:block;
+  font-family:var(--font-body);
+  font-size:clamp(0.6rem,1vw,0.7rem);
+  font-weight:400;
+  color:var(--text-muted);
+  margin-top:2px;
+}
+@keyframes fadeIn{to{opacity:1}}
+
+/* ── How It Works ── */
+details.how-it-works{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:var(--space-md);
+  margin-bottom:var(--space-lg);
+}
+details.how-it-works summary{
+  cursor:pointer;
+  font-family:var(--font-display);
+  font-size:clamp(0.95rem,1.5vw,1.1rem);
+  font-weight:700;
+  color:var(--text);
+  list-style:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  user-select:none;
+  min-height:44px;
+}
+details.how-it-works summary::-webkit-details-marker{display:none}
+details.how-it-works summary::after{
+  content:'+';
+  font-size:1.3rem;
+  color:var(--accent);
+  transition:transform 0.3s;
+}
+details.how-it-works[open] summary::after{
+  content:'−';
+}
+details.how-it-works .content{
+  padding-top:var(--space-md);
+  border-top:1px solid var(--border);
+  margin-top:var(--space-sm);
+}
+details.how-it-works .content p{
+  font-size:clamp(0.85rem,1.2vw,0.95rem);
+  color:var(--text-muted);
+  line-height:1.7;
+  margin-bottom:var(--space-sm);
+}
+details.how-it-works .content p:last-child{margin-bottom:0}
+details.how-it-works .content strong{color:var(--text)}
+
+/* ── Footer ── */
+footer{
+  text-align:center;
+  padding:var(--space-lg) 0 var(--space-md);
+  border-top:1px solid var(--border);
+  font-size:clamp(0.7rem,1vw,0.8rem);
+  color:var(--text-muted);
+  letter-spacing:0.04em;
+}
+footer a{color:var(--text-muted);text-decoration:none;transition:color 0.2s}
+footer a:hover{color:var(--accent)}
+
+/* ── Empty State ── */
+.empty-state{
+  text-align:center;
+  padding:var(--space-lg) var(--space-md);
+  color:var(--text-muted);
+}
+.empty-state p{
+  font-family:var(--font-display);
+  font-style:italic;
+  font-size:clamp(0.9rem,1.5vw,1.05rem);
+  opacity:0.5;
+}
+
+/* ── Responsive ── */
+@media(min-width:480px){
+  .stats-grid{gap:var(--space-md)}
+}
+@media(min-width:768px){
+  .stats-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media(min-width:1280px){
+  .container{padding:var(--space-xl) var(--space-md)}
+  .textarea-wrap textarea{min-height:260px}
+}
+
+/* ── Transition on value update ── */
+.value-updating{opacity:0.3}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Lexi<span>Rater</span></h1>
+    <p>readability intelligence</p>
+  </header>
+
+  <div class="textarea-wrap">
+    <textarea id="textInput" placeholder="Paste or type any text here, and watch the readability stats come to life — word count, reading time, grade level, and more."></textarea>
+  </div>
+
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card">
+      <div class="label">Words</div>
+      <div class="value" id="statWords">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Characters</div>
+      <div class="value" id="statChars">—</div>
+      <div class="suffix" id="statCharsSuffix"></div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Sentences</div>
+      <div class="value" id="statSentences">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Paragraphs</div>
+      <div class="value" id="statParagraphs">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Reading Time</div>
+      <div class="value" id="statReadingTime">—</div>
+      <div class="suffix" id="statReadingTimeSuffix"></div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Readability</div>
+      <div class="value" id="statReadability">—</div>
+      <div class="suffix" id="statReadabilitySuffix"></div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Grade Level</div>
+      <div class="value" id="statGradeLevel">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Reading Age</div>
+      <div class="value" id="statReadingAge">—</div>
+      <div class="suffix">years</div>
+    </div>
+  </div>
+
+  <details class="how-it-works">
+    <summary>How it works</summary>
+    <div class="content">
+      <p><strong>Words</strong> — Counted by splitting on whitespace and filtering empty strings.</p>
+      <p><strong>Characters</strong> — Total characters, with and without spaces.</p>
+      <p><strong>Sentences</strong> — Split on <code>. ! ?</code> followed by a space or end of string.</p>
+      <p><strong>Paragraphs</strong> — Split on double newlines (<code>\n\n</code>).</p>
+      <p><strong>Reading Time</strong> — <em>words / 238</em> wpm (average adult reading speed).</p>
+      <p><strong>Flesch-Kincaid Grade Level</strong> — <em>0.39 × (words ÷ sentences) + 11.8 × (syllables ÷ words) − 15.59</em>. Syllables are estimated by counting vowel groups and subtracting silent <em>e</em>.</p>
+      <p><strong>Reading Age</strong> — Grade Level + 5 years.</p>
+    </div>
+  </details>
+
+  <footer>
+    <a href="#">LexiRater</a> &mdash; readability intelligence for writers &amp; editors
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var textarea = document.getElementById('textInput');
+  var statsGrid = document.getElementById('statsGrid');
+  var hasAnimated = false;
+
+  function countSyllables(w) {
+    w = w.toLowerCase().replace(/[^a-z]/g,'');
+    if (!w) return 0;
+    var n = (w.match(/[aeiouy]+/g)||[]).length;
+    if (w.length>2 && w.endsWith('e')) n--;
+    return Math.max(n,1);
+  }
+
+  function update() {
+    var t = textarea.value;
+    var empty = !t.trim();
+
+    var words = t.trim() ? t.trim().split(/\s+/).filter(Boolean) : [];
+    var wordCount = words.length;
+
+    var charCount = t.length;
+    var charNoSpace = t.replace(/\s/g,'').length;
+
+    var sentences = t.trim() ? t.split(/[.!?]+(?:\s|$)/).filter(Boolean) : [];
+    var sentCount = sentences.length;
+
+    var paras = t.trim() ? t.split(/\n\s*\n/).filter(Boolean) : [];
+    var paraCount = paras.length || (t.trim() ? 1 : 0);
+
+    var readingMin = wordCount / 238;
+    var rt = readingMin < 1
+      ? Math.round(readingMin * 60) + 's'
+      : Math.round(readingMin) + 'min ' + Math.round((readingMin % 1) * 60) + 's';
+
+    var totalSyllables = words.reduce(function(sum,w){return sum+countSyllables(w)},0);
+    var fk = 0;
+    var fkLabel = '';
+    var fkClass = '';
+    if (wordCount > 0 && sentCount > 0) {
+      fk = 0.39 * (wordCount / sentCount) + 11.8 * (totalSyllables / wordCount) - 15.59;
+      fk = Math.round(fk * 10) / 10;
+      if (fk < 6) { fkLabel = 'Simple'; fkClass = 'highlight-simple'; }
+      else if (fk <= 12) { fkLabel = 'Average'; fkClass = 'highlight-average'; }
+      else { fkLabel = 'Complex'; fkClass = 'highlight-complex'; }
+    }
+    var readingAge = fk ? Math.round((fk + 5) * 10) / 10 : 0;
+
+    var els = [
+      {id:'statWords',v:empty?'—':wordCount,c:''},
+      {id:'statChars',v:empty?'—':charCount,c:''},
+      {id:'statCharsSuffix',v:empty?'':charNoSpace+' without spaces',c:'',isSuffix:true},
+      {id:'statSentences',v:empty?'—':sentCount,c:''},
+      {id:'statParagraphs',v:empty?'—':paraCount,c:''},
+      {id:'statReadingTime',v:empty?'—':rt,c:''},
+      {id:'statReadingTimeSuffix',v:empty?'':readingMin<1?'seconds':'',c:'',isSuffix:true},
+      {id:'statReadability',v:empty?'—':fkLabel,c:fkClass},
+      {id:'statReadabilitySuffix',v:empty?'':fk?fk+' (FK grade)':'',c:'',isSuffix:true},
+      {id:'statGradeLevel',v:empty?'—':fk?fk:'—',c:fkClass},
+      {id:'statReadingAge',v:empty?'—':readingAge?readingAge:'—',c:''},
+    ];
+
+    els.forEach(function(el){
+      var node = document.getElementById(el.id);
+      if (!node) return;
+      if (el.isSuffix) { node.textContent = el.v; return; }
+      if (node.textContent !== String(el.v)) {
+        node.classList.add('value-updating');
+        node.textContent = el.v;
+        node.className = 'value' + (el.c ? ' ' + el.c : '');
+        setTimeout(function(){node.classList.remove('value-updating')},200);
+      }
+    });
+
+    if (!hasAnimated && !empty) {
+      hasAnimated = true;
+      statsGrid.style.opacity = '0';
+      requestAnimationFrame(function(){
+        statsGrid.style.opacity = '1';
+      });
+    }
+  }
+
+  function autoResize() {
+    textarea.style.height = 'auto';
+    textarea.style.height = textarea.scrollHeight + 'px';
+  }
+
+  textarea.addEventListener('input', function(){
+    update();
+    autoResize();
+  });
+
+  update();
+  autoResize();
+})();
+</script>
+</body>
+</html>

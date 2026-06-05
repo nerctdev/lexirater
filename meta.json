@@ -1,0 +1,9 @@
+{
+  "name": "LexiRater",
+  "description": "Paste any text for instant readability stats — word count, reading time, grade level, character analysis. Global tool for writers and editors.",
+  "date": "2026-06-05",
+  "icon": "📊",
+  "type": "web",
+  "tech": "vanilla HTML/CSS/JS",
+  "tags": ["biasa", "text", "productivity", "writing"]
+}
